@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <title>减脂课动作抽签</title>
+  <style>
+    :root {
+      --bg: #101113;
+      --panel: #181a1f;
+      --panel-2: #20232a;
+      --text: #f8fafc;
+      --muted: #aeb4bf;
+      --line: rgba(255, 255, 255, 0.11);
+      --green: #26e08a;
+      --orange: #ff8a2a;
+      --yellow: #ffe066;
+      --red: #ff4d5e;
+      --blue: #35b9ff;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        linear-gradient(145deg, rgba(38, 224, 138, 0.14), transparent 32%),
+        linear-gradient(315deg, rgba(255, 138, 42, 0.16), transparent 30%),
+        #101113;
+      color: var(--text);
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: min(100%, 560px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-block {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 7vw, 34px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .ghost-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .stage {
+      display: grid;
+      gap: 16px;
+    }
+
+    .status-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(24, 26, 31, 0.92);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.18;
+    }
+
+    .step-pill {
+      min-width: 70px;
+      border-radius: 999px;
+      background: rgba(38, 224, 138, 0.14);
+      color: var(--green);
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 8px 0 2px;
+    }
+
+    .pointer {
+      position: absolute;
+      top: 1px;
+      left: 50%;
+      z-index: 3;
+      width: 0;
+      height: 0;
+      border-left: 17px solid transparent;
+      border-right: 17px solid transparent;
+      border-top: 32px solid var(--orange);
+      transform: translateX(-50%);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    .wheel-shell {
+      position: relative;
+      width: min(90vw, 420px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #0b0c0f;
+      box-shadow:
+        inset 0 0 0 8px rgba(255, 255, 255, 0.08),
+        inset 0 0 0 15px rgba(0, 0, 0, 0.22),
+        0 28px 70px rgba(0, 0, 0, 0.36);
+      display: grid;
+      place-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transition: transform 4s cubic-bezier(0.12, 0.76, 0.2, 1);
+      transform: rotate(0deg);
+    }
+
+    .hub {
+      position: absolute;
+      width: 31%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.34), transparent 26%),
+        linear-gradient(145deg, #fff4a8, var(--orange));
+      box-shadow:
+        inset 0 -8px 14px rgba(112, 47, 0, 0.32),
+        0 12px 30px rgba(0, 0, 0, 0.35);
+      color: #131313;
+      font-weight: 1000;
+      font-size: clamp(18px, 6vw, 27px);
+      letter-spacing: 0;
+      pointer-events: none;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .primary-btn {
+      min-height: 56px;
+      border: 0;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--green), #77ffb6);
+      color: #06110b;
+      font-size: 18px;
+      font-weight: 1000;
+      box-shadow: 0 16px 34px rgba(38, 224, 138, 0.22);
+    }
+
+    .primary-btn:disabled,
+    .ghost-btn:disabled {
+      opacity: 0.55;
+    }
+
+    .small-btn {
+      min-height: 56px;
+      min-width: 82px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .results {
+      display: grid;
+      gap: 8px;
+    }
+
+    .result-item {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      align-items: center;
+      gap: 10px;
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(24, 26, 31, 0.8);
+      padding: 9px 11px;
+    }
+
+    .category {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .exercise {
+      min-width: 0;
+      font-size: 18px;
+      font-weight: 950;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      color: rgba(248, 250, 252, 0.42);
+      font-weight: 800;
+    }
+
+    .editor {
+      display: none;
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(24, 26, 31, 0.96);
+      padding: 13px;
+    }
+
+    .editor.open {
+      display: block;
+    }
+
+    .editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .editor-title {
+      font-size: 18px;
+      font-weight: 950;
+    }
+
+    .editor-grid {
+      display: grid;
+      gap: 11px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #0f1115;
+      color: var(--text);
+      padding: 10px;
+      line-height: 1.45;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: rgba(38, 224, 138, 0.66);
+      box-shadow: 0 0 0 3px rgba(38, 224, 138, 0.12);
+    }
+
+    .editor-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .save-btn,
+    .reset-btn {
+      min-height: 46px;
+      border-radius: var(--radius);
+      font-weight: 950;
+    }
+
+    .save-btn {
+      border: 0;
+      background: var(--orange);
+      color: #160b02;
+    }
+
+    .reset-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      z-index: 20;
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.92);
+      color: #101113;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (min-width: 760px) {
+      .app {
+        padding-top: 30px;
+      }
+
+      .editor-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      canvas {
+        transition-duration: 0.01ms;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title-block">
+        <div class="eyebrow">FAT LOSS CLASS</div>
+        <h1>减脂课动作抽签</h1>
+      </div>
+      <button class="ghost-btn" id="editToggle" type="button">编辑动作库</button>
+    </header>
+
+    <section class="stage" aria-label="动作抽签">
+      <div class="status-card">
+        <div class="status-row">
+          <div>
+            <div class="status-label" id="statusLabel">准备抽取</div>
+            <div class="status-value" id="statusValue">核心 · 上肢 · 下肢 · 全身</div>
+          </div>
+          <div class="step-pill" id="stepPill">4 项</div>
+        </div>
+      </div>
+
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <div class="wheel-shell">
+          <canvas id="wheel" width="900" height="900" aria-label="动作转盘"></canvas>
+          <div class="hub">START</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="primary-btn" id="drawBtn" type="button">开始抽签</button>
+        <button class="small-btn" id="clearBtn" type="button">清空</button>
+      </div>
+
+      <div class="results" id="results" aria-live="polite"></div>
+    </section>
+
+    <section class="editor" id="editor" aria-label="编辑动作库">
+      <div class="editor-head">
+        <div class="editor-title">编辑动作库</div>
+        <button class="ghost-btn" id="closeEditor" type="button">收起</button>
+      </div>
+      <div class="editor-grid" id="editorGrid"></div>
+      <div class="editor-actions">
+        <button class="save-btn" id="saveBtn" type="button">保存动作库</button>
+        <button class="reset-btn" id="resetBtn" type="button">恢复默认</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DEFAULT_LIBRARY = {
+      core: {
+        label: "核心",
+        color: "#26e08a",
+        items: ["登山跑", "平板支撑开合跳", "平板支撑摸肩", "仰卧卷腹", "药球俄罗斯转体"]
+      },
+      upper: {
+        label: "上肢",
+        color: "#35b9ff",
+        items: ["俯卧撑", "战绳交替波浪", "战绳双手砸绳", "药球砸地", "药球推举"]
+      },
+      lower: {
+        label: "下肢",
+        color: "#ff8a2a",
+        items: ["深蹲跳", "箭步蹲交替", "箭步蹲跳", "高脚杯深蹲", "壶铃摆动", "箱式登阶", "滑盘侧弓步"]
+      },
+      full: {
+        label: "全身",
+        color: "#ff4d5e",
+        items: ["波比跳", "壶铃摆动", "药球砸地", "雪橇推", "农夫走"]
+      }
+    };
+
+    const ORDER = ["core", "upper", "lower", "full"];
+    const STORAGE_KEY = "fat-loss-lottery-library-v1";
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const drawBtn = document.getElementById("drawBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const editToggle = document.getElementById("editToggle");
+    const editor = document.getElementById("editor");
+    const closeEditor = document.getElementById("closeEditor");
+    const editorGrid = document.getElementById("editorGrid");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultsEl = document.getElementById("results");
+    const statusLabel = document.getElementById("statusLabel");
+    const statusValue = document.getElementById("statusValue");
+    const stepPill = document.getElementById("stepPill");
+    const toast = document.getElementById("toast");
+
+    let library = loadLibrary();
+    let activeKey = "core";
+    let currentRotation = 0;
+    let spinning = false;
+    let results = {};
+    let toastTimer = 0;
+
+    function cloneLibrary(source) {
+      return JSON.parse(JSON.stringify(source));
+    }
+
+    function loadLibrary() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || typeof saved !== "object") return cloneLibrary(DEFAULT_LIBRARY);
+        const next = cloneLibrary(DEFAULT_LIBRARY);
+        ORDER.forEach((key) => {
+          if (Array.isArray(saved[key]) && saved[key].length) {
+            next[key].items = sanitizeItems(saved[key]);
+          }
+        });
+        return next;
+      } catch (error) {
+        return cloneLibrary(DEFAULT_LIBRARY);
+      }
+    }
+
+    function saveLibrary() {
+      const payload = {};
+      ORDER.forEach((key) => {
+        payload[key] = library[key].items;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function sanitizeItems(items) {
+      return items
+        .map((item) => String(item).trim())
+        .filter(Boolean)
+        .filter((item, index, array) => array.indexOf(item) === index);
+    }
+
+    function drawWheel(key) {
+      const category = library[key];
+      const items = category.items.length ? category.items : ["请添加动作"];
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = center - 16;
+      const slice = (Math.PI * 2) / items.length;
+      const colors = makePalette(category.color, items.length);
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(-Math.PI / 2);
+
+      items.forEach((item, index) => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, index * slice, (index + 1) * slice);
+        ctx.closePath();
+        ctx.fillStyle = colors[index];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(16, 17, 19, 0.58)";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(index * slice + slice / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 ${fitFont(item, items.length)}px sans-serif`;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 4;
+        ctx.fillText(item, radius - 38, 0, radius * 0.58);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function makePalette(base, count) {
+      const alternates = ["#20232a", "#343841", base, "#111317", "#5b616e", base];
+      return Array.from({ length: count }, (_, index) => alternates[index % alternates.length]);
+    }
+
+    function fitFont(text, itemCount) {
+      const length = String(text).length;
+      const base = itemCount > 6 ? 31 : 36;
+      if (length >= 8) return base - 7;
+      if (length >= 6) return base - 4;
+      return base;
+    }
+
+    function renderResults() {
+      resultsEl.innerHTML = "";
+      ORDER.forEach((key) => {
+        const row = document.createElement("div");
+        row.className = "result-item";
+        const category = document.createElement("div");
+        category.className = "category";
+        category.textContent = library[key].label;
+        const exercise = document.createElement("div");
+        exercise.className = "exercise" + (results[key] ? "" : " empty");
+        exercise.textContent = results[key] || "待抽取";
+        row.append(category, exercise);
+        resultsEl.appendChild(row);
+      });
+    }
+
+    function renderEditor() {
+      editorGrid.innerHTML = "";
+      ORDER.forEach((key) => {
+        const field = document.createElement("div");
+        field.className = "field";
+        const label = document.createElement("label");
+        label.setAttribute("for", `edit-${key}`);
+        label.textContent = `${library[key].label}类`;
+        const textarea = document.createElement("textarea");
+        textarea.id = `edit-${key}`;
+        textarea.dataset.key = key;
+        textarea.value = library[key].items.join("\n");
+        field.append(label, textarea);
+        editorGrid.appendChild(field);
+      });
+    }
+
+    function setStatus(label, value, pill) {
+      statusLabel.textContent = label;
+      statusValue.textContent = value;
+      stepPill.textContent = pill;
+    }
+
+    function setActiveCategory(key) {
+      activeKey = key;
+      drawWheel(key);
+    }
+
+    function pickIndex(count) {
+      if (count <= 1) return 0;
+      const random = window.crypto && window.crypto.getRandomValues
+        ? cryptoRandom()
+        : Math.random();
+      return Math.floor(random * count);
+    }
+
+    function cryptoRandom() {
+      const array = new Uint32Array(1);
+      window.crypto.getRandomValues(array);
+      return array[0] / 4294967296;
+    }
+
+    function spinTo(key, index, stepIndex) {
+      return new Promise((resolve) => {
+        const items = library[key].items;
+        const count = items.length;
+        const sliceDeg = 360 / count;
+        const targetCenter = index * sliceDeg + sliceDeg / 2;
+        const extraTurns = 5 + stepIndex;
+        const currentMod = ((currentRotation % 360) + 360) % 360;
+        const desiredMod = (360 - targetCenter) % 360;
+        const delta = ((desiredMod - currentMod + 360) % 360) + extraTurns * 360;
+
+        canvas.style.transition = "none";
+        canvas.style.transform = `rotate(${currentMod}deg)`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            canvas.style.transition = "transform 4s cubic-bezier(0.12, 0.76, 0.2, 1)";
+            currentRotation = currentRotation + delta;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+          });
+        });
+
+        window.setTimeout(resolve, 4200);
+      });
+    }
+
+    async function drawAll() {
+      if (spinning) return;
+      const invalid = ORDER.find((key) => library[key].items.length === 0);
+      if (invalid) {
+        showToast(`请先给${library[invalid].label}类添加动作`);
+        return;
+      }
+
+      spinning = true;
+      drawBtn.disabled = true;
+      clearBtn.disabled = true;
+      editToggle.disabled = true;
+      results = {};
+      renderResults();
+
+      for (let i = 0; i < ORDER.length; i += 1) {
+        const key = ORDER[i];
+        const category = library[key];
+        setActiveCategory(key);
+        setStatus(`正在抽取 ${category.label}`, category.label, `${i + 1}/4`);
+        const index = pickIndex(category.items.length);
+        await wait(220);
+        await spinTo(key, index, i);
+        results[key] = category.items[index];
+        renderResults();
+        setStatus(`${category.label} 已确定`, category.items[index], `${i + 1}/4`);
+        await wait(520);
+      }
+
+      setStatus("今日组合已生成", "核心 · 上肢 · 下肢 · 全身", "完成");
+      drawBtn.textContent = "重新抽签";
+      drawBtn.disabled = false;
+      clearBtn.disabled = false;
+      editToggle.disabled = false;
+      spinning = false;
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => window.setTimeout(resolve, ms));
+    }
+
+    function clearResults() {
+      if (spinning) return;
+      results = {};
+      renderResults();
+      setStatus("准备抽取", "核心 · 上肢 · 下肢 · 全身", "4 项");
+      drawBtn.textContent = "开始抽签";
+      setActiveCategory("core");
+    }
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+
+    editToggle.addEventListener("click", () => {
+      editor.classList.toggle("open");
+      if (editor.classList.contains("open")) {
+        renderEditor();
+        editToggle.textContent = "收起编辑";
+      } else {
+        editToggle.textContent = "编辑动作库";
+      }
+    });
+
+    closeEditor.addEventListener("click", () => {
+      editor.classList.remove("open");
+      editToggle.textContent = "编辑动作库";
+    });
+
+    saveBtn.addEventListener("click", () => {
+      const textareas = editorGrid.querySelectorAll("textarea");
+      const next = cloneLibrary(library);
+      let emptyKey = "";
+      textareas.forEach((textarea) => {
+        const key = textarea.dataset.key;
+        const items = sanitizeItems(textarea.value.split("\n"));
+        next[key].items = items;
+        if (!items.length && !emptyKey) emptyKey = key;
+      });
+      if (emptyKey) {
+        showToast(`${library[emptyKey].label}类至少保留 1 个动作`);
+        return;
+      }
+      library = next;
+      saveLibrary();
+      setActiveCategory(activeKey);
+      clearResults();
+      renderEditor();
+      showToast("动作库已保存");
+    });
+
+    resetBtn.addEventListener("click", () => {
+      library = cloneLibrary(DEFAULT_LIBRARY);
+      saveLibrary();
+      clearResults();
+      renderEditor();
+      showToast("已恢复默认动作库");
+    });
+
+    drawBtn.addEventListener("click", drawAll);
+    clearBtn.addEventListener("click", clearResults);
+
+    renderResults();
+    renderEditor();
+    setActiveCategory(activeKey);
+  </script>
+</body>
+</html>
